@@ -1,0 +1,7 @@
+*.class
+mysql-connector.jar
+.DS_Store
+.gemini/
+.agent/
+.agents/
+.system_generated/

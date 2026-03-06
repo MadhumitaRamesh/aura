@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura | Home Dashboard</title>
+    <!-- Internal CSS for Simplicity -->
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --accent-purple: #a855f7;
+            --accent-green: #22c55e;
+            --border-color: #e2e8f0;
+            --aura-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --bento-gap: 1.5rem;
+        }
+
+        /* Dark Mode Variables */
+        body.dark-mode {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Animated Gradient Hero */
+        .hero-fusion {
+            background: linear-gradient(135deg, #f3e8ff 0%, #ffffff 100%);
+            color: var(--text-primary);
+            text-align: center;
+            padding: 1.5rem 0;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 
+           Simpler gradient flow - just subtle shift or none. 
+           Removing the rainbow animation for simplicity as requested.
+        */
+
+        /* Continuous Scrolling Marquee */
+        .marquee-container {
+            width: 100%;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .marquee-text {
+            display: inline-block;
+            padding-left: 100%;
+            animation: marquee 20s linear infinite;
+            font-size: 1.5rem;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        @keyframes marquee {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-100%);
+            }
+        }
+
+        header {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+            margin: 0;
+            padding: 0;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        nav a:hover,
+        nav a.active {
+            color: var(--accent-purple);
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        /* Bento Grid */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: auto auto;
+            gap: var(--bento-gap);
+        }
+
+        /* Card Accents */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            box-shadow: var(--aura-shadow);
+            transition: transform 0.3s ease, background-color 0.3s, border-color 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Subtle Color Top Border for Cards */
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-purple), var(--accent-green));
+            opacity: 0.5;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-purple);
+        }
+
+        .card-large {
+            grid-column: span 2;
+        }
+
+        .card-tall {
+            grid-row: span 2;
+        }
+
+        /* Specific Widgets */
+        .clock-widget h1 {
+            font-size: 4rem;
+            margin: 0.5rem 0;
+            font-weight: 700;
+            letter-spacing: -2px;
+        }
+
+        .pulse-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+
+        .avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #cbd5e1;
+            border: 3px solid transparent;
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+
+        .avatar:hover {
+            transform: scale(1.1);
+        }
+
+        .avatar.focusing {
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 15px var(--accent-purple);
+        }
+
+        .avatar.available {
+            border-color: var(--accent-green);
+            box-shadow: 0 0 15px var(--accent-green);
+        }
+
+        footer {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        select,
+        input {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border-color);
+            background: var(--bg-color);
+            /* Added for dark mode input */
+            color: var(--text-primary);
+        }
+
+        /* Float Button */
+        .theme-toggle {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 3.5rem;
+            height: 3.5rem;
+            border-radius: 50%;
+            background: var(--accent-purple);
+            color: white;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+            z-index: 100;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1) rotate(15deg);
+        }
+
+        /* RWD */
+        @media (max-width: 768px) {
+            .bento-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card-large,
+            .card-tall {
+                grid-column: span 1;
+                grid-row: span 1;
+            }
+
+            header {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+
+            nav ul {
+                gap: 1rem;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <header>
+        <div class="logo"><strong>AURA</strong></div>
+        <nav>
+            <ul>
+                <li><a href="index.html" class="active">Home</a></li>
+                <li><a href="hub.html">Hub</a></li>
+                <li><a href="pulse.html">Pulse</a></li>
+                <li><a href="core.html">Core</a></li>
+                <li><a href="zen.html">Zen</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- New Hero Section -->
+    <div class="hero-fusion">
+        <h1 style="font-size: 2rem; margin: 0 0 0.5rem 0; color: var(--accent-purple);">Spark Your Flow ✨</h1>
+        <div class="marquee-container" style="color: var(--text-secondary); font-size: 1rem;">
+            <div class="marquee-text">Sync. Focus. Achieve. — Build Better Habits together. — Aura: Your Digital
+                Sanctuary. — Connect with your team's energy.</div>
+        </div>
+    </div>
+
+    <main>
+        <div class="bento-grid">
+            <!-- World Clock Section -->
+            <section id="world-clock" class="card card-large clock-widget">
+                <span class="label" id="date-label">Your Local Time</span>
+                <h1 id="main-clock">--:--</h1>
+                <p id="greeting-text">Loading...</p>
+                <hr style="margin: 2rem 0; border: 0; border-top: 1px solid var(--border-color);">
+                <div style="display: flex; gap: 2rem;">
+                    <div><span class="label">Tokyo</span><br>+14h</div>
+                    <div><span class="label">London</span><br>+5h</div>
+                    <div><span class="label">Berlin</span><br>+6h</div>
+                </div>
+            </section>
+
+            <!-- Mini Pulse Section -->
+            <section id="pulse-summary" class="card">
+                <span class="label">Team Pulse</span>
+                <div class="pulse-grid" style="margin-top: 1rem;">
+                    <div class="avatar focusing" onclick="alert('Sarah is currently Deep Focusing on UI Design.')"
+                        title="Sarah"></div>
+                    <div class="avatar available" onclick="alert('Mark is available for a quick chat!')" title="Mark">
+                    </div>
+                    <div class="avatar focusing" onclick="alert('Elena is coding the backend.')" title="Elena"></div>
+                    <div class="avatar available" onclick="alert('Julie is free.')" title="Julie"></div>
+                </div>
+                <p style="margin-top: 1rem; color: var(--text-secondary);">Click avatar for status.</p>
+            </section>
+
+            <!-- Weekly Mission Teaser -->
+            <section id="mission-teaser" class="card card-large">
+                <span class="label">Current Mission</span>
+                <h2 id="mission-title" style="margin: 0.5rem 0; cursor: pointer;">Launch the Aura V2 Alpha</h2>
+                <div style="background: #f1f5f9; height: 8px; border-radius: 4px; margin: 1rem 0;">
+                    <div id="mission-progress-bar"
+                        style="background: var(--accent-purple); width: 0%; height: 100%; border-radius: 4px; transition: width 0.5s;">
+                    </div>
+                </div>
+                <p id="mission-progress-text">Loading... • Due Friday</p>
+            </section>
+
+            <!-- Personal Focus Stats (Aside) -->
+            <aside class="card card-tall">
+                <span class="label">Personal Insights</span>
+                <div style="text-align: center; padding: 2rem 0;">
+                    <h3 style="font-size: 3rem; margin: 0;">4.5</h3>
+                    <p>Focus Hours Today</p>
+                </div>
+                <ul style="padding: 0; list-style: none;">
+                    <li>🔥 Best Streak: 2h 15m</li>
+                    <li>🧘 Zen Mode used 3x</li>
+                </ul>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙</button>
+
+    <footer>
+        <p>&copy; 2026 Aura Dashboard. Designed for Quiet Productivity.</p>
+    </footer>
+
+    <!-- JavaScript for Interactivity -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        // Check for Mission Progress
+        window.addEventListener('load', () => {
+            // Auth Check
+            if (!localStorage.getItem('user')) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const progress = parseInt(localStorage.getItem('aura_progress') || 50);
+            document.getElementById('mission-progress-bar').style.width = progress + '%';
+
+            if (progress >= 100) {
+                document.getElementById('mission-progress-text').innerText = "🎉 Mission Accomplished! Great work team! 🎉";
+                document.getElementById('mission-progress-text').style.color = "var(--accent-purple)";
+                document.getElementById('mission-progress-text').style.fontWeight = "bold";
+
+                // Launch Confetti
+                const duration = 3000;
+                const end = Date.now() + duration;
+
+                (function frame() {
+                    confetti({
+                        particleCount: 5,
+                        angle: 60,
+                        spread: 55,
+                        origin: { x: 0 },
+                        colors: ['#a855f7', '#22c55e']
+                    });
+                    confetti({
+                        particleCount: 5,
+                        angle: 120,
+                        spread: 55,
+                        origin: { x: 1 },
+                        colors: ['#a855f7', '#22c55e']
+                    });
+
+                    if (Date.now() < end) {
+                        requestAnimationFrame(frame);
+                    }
+                }());
+            } else {
+                document.getElementById('mission-progress-text').innerText = `${progress}% Complete • Due Friday`;
+            }
+
+            // Load Mission Title
+            const savedMission = localStorage.getItem('aura_mission_title');
+            if (savedMission) document.getElementById('mission-title').innerText = savedMission;
+
+            // Executive Logic
+            const role = localStorage.getItem('role');
+            if (role === 'executive') {
+                const title = document.getElementById('mission-title');
+                title.style.borderBottom = "1px dashed var(--accent-purple)";
+                title.title = "Click to Edit (Executive Mode)";
+                title.onclick = () => {
+                    const newTitle = prompt("Edit Current Mission:", title.innerText);
+                    if (newTitle) {
+                        title.innerText = newTitle;
+                        localStorage.setItem('aura_mission_title', newTitle);
+                    }
+                };
+            }
+        });
+
+        async function updateGreeting() {
+            const hour = new Date().getHours();
+            let greeting = 'Good Evening';
+            if (hour < 12) greeting = 'Good Morning';
+            else if (hour < 18) greeting = 'Good Afternoon';
+
+            try {
+                // Fetch user name from backend
+                const res = await fetch('/api/profile');
+                if (res.ok) {
+                    const data = await res.json();
+                    document.getElementById('greeting-text').innerText = `${greeting}, ${data.name ? data.name.split(' ')[0] : 'User'}!`;
+                } else {
+                    document.getElementById('greeting-text').innerText = `${greeting}!`;
+                }
+            } catch (e) {
+                // Fallback
+                const user = JSON.parse(localStorage.getItem('user') || '{}');
+                document.getElementById('greeting-text').innerText = `${greeting}, ${user.name ? user.name.split(' ')[0] : 'Web'}!`;
+            }
+        }
+
+        function updateClock() {
+            const now = new Date();
+            // IST Timezone
+            const options = { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false };
+            const timeString = now.toLocaleTimeString('en-US', options);
+            document.getElementById('main-clock').innerText = timeString;
+
+            const dateOptions = { timeZone: 'Asia/Kolkata', weekday: 'long', month: 'short', day: 'numeric' };
+            const dateString = now.toLocaleDateString('en-US', dateOptions);
+
+            // Call greeting update occasionally or just here
+            if (!document.getElementById('greeting-text').innerText.includes('Good')) {
+                updateGreeting();
+            }
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            const btn = document.getElementById('themeBtn');
+            if (document.body.classList.contains('dark-mode')) {
+                btn.innerText = "☀️";
+            } else {
+                btn.innerText = "🌙";
+            }
+        }
+
+        // Initialize
+        setInterval(updateClock, 1000);
+        updateClock();
+    </script>
+</body>
+
+</html>

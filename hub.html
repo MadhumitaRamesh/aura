@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura | Hub Settings</title>
+    <!-- Internal CSS -->
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --accent-purple: #a855f7;
+            --accent-green: #22c55e;
+            --border-color: #e2e8f0;
+            --aura-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --bento-gap: 1.5rem;
+        }
+
+        body.dark-mode {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        header {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+            margin: 0;
+            padding: 0;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        nav a:hover,
+        nav a.active {
+            color: var(--accent-purple);
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            box-shadow: var(--aura-shadow);
+            transition: transform 0.3s ease, background-color 0.3s, border-color 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Subtle Color Top Border for Cards */
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-purple), var(--accent-green));
+            opacity: 0.5;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-purple);
+        }
+
+        footer {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        select,
+        input {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border-color);
+            background: var(--bg-color);
+            color: var(--text-primary);
+        }
+
+        .theme-toggle {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 3.5rem;
+            height: 3.5rem;
+            border-radius: 50%;
+            background: var(--accent-purple);
+            color: white;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+            z-index: 100;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1) rotate(15deg);
+        }
+
+        /* RWD */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+
+            nav ul {
+                gap: 1rem;
+                font-size: 0.9rem;
+            }
+
+            main {
+                padding: 0 1rem;
+            }
+
+            div[style*="grid-template-columns: 2fr 1fr"] {
+                grid-template-columns: 1fr !important;
+            }
+
+            div[style*="grid-template-columns: repeat(2, 1fr)"] {
+                grid-template-columns: 1fr !important;
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <header>
+        <div class="logo"><strong>AURA</strong></div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="hub.html" class="active">Hub</a></li>
+                <li><a href="pulse.html">Pulse</a></li>
+                <li><a href="core.html">Core</a></li>
+                <li><a href="zen.html">Zen</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+            <article class="card">
+                <h1>Hub: Your Presence</h1>
+                <p>Manage how you appear to the team. Change your vibe to signal your availability.</p>
+
+                <form onsubmit="handleProfileUpdate(event)">
+                    <div class="form-group">
+                        <label>Your Name</label>
+                        <input type="text" id="profileName" placeholder="Loading...">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Profile Image URL</label>
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            <input type="text" id="profileImage" placeholder="https://example.com/me.png"
+                                oninput="document.getElementById('imagePreview').src = this.value; document.getElementById('imagePreview').style.display = 'block';">
+                            <img id="imagePreview" src=""
+                                style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; display: none; border: 1px solid var(--border-color); background: #eee;">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Current Location / Time Zone</label>
+                        <select id="profileTimezone">
+                            <!-- Populated via JS -->
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Select Your Vibe</label>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                            <label
+                                style="border: 2px solid var(--accent-purple); padding: 1rem; border-radius: 1rem; cursor: pointer;">
+                                <input type="radio" name="vibe" value="Focusing" style="width: auto;">
+                                <strong>Focusing</strong><br><small>Glow purple.</small>
+                            </label>
+                            <label
+                                style="border: 2px solid var(--accent-green); padding: 1rem; border-radius: 1rem; cursor: pointer;">
+                                <input type="radio" name="vibe" value="Available" style="width: auto;">
+                                <strong>Available</strong><br><small>Open for chat.</small>
+                            </label>
+                        </div>
+                    </div>
+                    <button type="submit"
+                        style="background: var(--accent-purple); color: white; border: none; padding: 1rem 2rem; border-radius: 0.5rem; font-weight: 600; cursor: pointer;">Save
+                        Profile</button>
+                </form>
+            </article>
+
+            <aside class="card">
+                <h3>Why Vibe Matters</h3>
+                <p>Aura works best when everyone signals their focus. Setting a "Focusing" vibe reduces the
+                    psychological pressure on teammates to respond instantly.</p>
+                <hr style="margin: 1.5rem 0; border: 0; border-top: 1px solid var(--border-color);">
+                <h4>Quick Tips</h4>
+                <ul>
+                    <li>Use "Focusing" for deep work.</li>
+                    <li>Update your timezone if you move.</li>
+                    <li>Try "Zen Mode" for zero distractions.</li>
+                </ul>
+            </aside>
+        </div>
+    </main>
+
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙</button>
+
+    <footer>
+        <p>&copy; 2026 Aura Dashboard</p>
+    </footer>
+
+    <script>
+        // Load Profile
+        window.addEventListener('load', async () => {
+            // Populate Timezones
+            const select = document.getElementById('profileTimezone');
+            try {
+                const timezones = Intl.supportedValuesOf('timeZone');
+                timezones.forEach(tz => {
+                    const opt = document.createElement('option');
+                    opt.value = tz;
+                    opt.text = tz;
+                    select.add(opt);
+                });
+                if (!select.value) select.value = "Asia/Kolkata";
+            } catch (e) { console.error("Timezone API not supported", e); }
+
+            try {
+                const res = await fetch('/api/profile');
+                if (res.ok) {
+                    const data = await res.json();
+                    document.getElementById('profileName').value = data.name || '';
+                    if (data.timezone) select.value = data.timezone;
+                    if (data.image && document.getElementById('imagePreview')) {
+                        document.getElementById('profileImage').value = data.image; // Assuming value exists
+                        const preview = document.getElementById('imagePreview');
+                        preview.src = data.image;
+                        preview.style.display = 'block';
+                    }
+                }
+            } catch (e) { console.error(e); }
+        });
+
+        async function handleProfileUpdate(e) {
+            e.preventDefault();
+            const name = document.getElementById('profileName').value;
+            // Collect other fields if needed, but keeping it simple for now
+            await fetch('/api/profile', { method: 'POST', body: JSON.stringify({ name }) });
+            alert('Profile Updated!');
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            const btn = document.getElementById('themeBtn');
+            btn.innerText = document.body.classList.contains('dark-mode') ? "☀️" : "🌙";
+        }
+    </script>
+</body>
+
+</html>

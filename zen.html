@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura | Zen Space</title>
+    <!-- Internal CSS -->
+    <style>
+        :root {
+            --zen-bg: #0f172a;
+            --zen-text: #f8fafc;
+            --zen-accent: #a855f7;
+            --zen-secondary: #64748b;
+        }
+
+        body {
+            background-color: var(--zen-bg);
+            color: var(--zen-text);
+            overflow: hidden;
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.5s ease;
+        }
+
+        .zen-container {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+
+        /* Animated Pulse Background */
+        .zen-bg-pulse {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            z-index: -1;
+            animation: pulse 8s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.3;
+            }
+
+            50% {
+                transform: scale(1.2);
+                opacity: 0.6;
+            }
+        }
+
+        .zen-clock {
+            font-size: 10rem;
+            font-weight: 700;
+            letter-spacing: -5px;
+            margin: 0;
+            background: linear-gradient(to bottom, #fff, #64748b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .focus-card {
+            background: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2rem 3rem;
+            border-radius: 2rem;
+            margin-top: 3rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .progress-ring {
+            width: 200px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            margin-top: 1rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0%;
+            /* Starts at 0 */
+            height: 100%;
+            background: var(--zen-accent);
+            box-shadow: 0 0 10px var(--zen-accent);
+            transition: width 1s linear;
+        }
+
+        .zen-nav {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            z-index: 10;
+        }
+
+        .zen-nav a {
+            color: var(--zen-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0.6rem 1.2rem;
+            border-radius: 2rem;
+            transition: all 0.3s;
+        }
+
+        .zen-nav a:hover {
+            color: var(--zen-text);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        button.start-btn {
+            background: var(--zen-accent);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button.start-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* RWD */
+        @media (max-width: 768px) {
+            .zen-clock {
+                font-size: 6rem;
+                letter-spacing: -2px;
+            }
+
+            .focus-card {
+                padding: 1.5rem;
+                width: 80%;
+            }
+
+            .zen-bg-pulse {
+                width: 300px;
+                height: 300px;
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="zen-nav">
+        <a href="index.html">← Exit Zen Space</a>
+    </div>
+
+    <div class="zen-container">
+        <div class="zen-bg-pulse"></div>
+
+        <span
+            style="letter-spacing: 12px; text-transform: uppercase; color: var(--zen-secondary); font-size: 0.75rem; font-weight: 600;">Deep
+            Focus Active</span>
+
+        <div class="zen-clock" id="zen-clock">--:--</div>
+
+        <div class="focus-card">
+            <h3 style="margin: 0; font-weight: 500;">Current Sprint: Aura V2 Design</h3>
+            <p style="color: var(--zen-secondary); font-size: 0.9rem; margin: 0.5rem 0 1.5rem 0;">No pings, no dings.
+                Just progress.</p>
+
+            <div
+                style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--zen-secondary);">
+                <span>Focus Duration</span>
+                <span id="timer-display">25:00</span>
+            </div>
+            <div class="progress-ring">
+                <div class="progress-fill" id="progress-bar"></div>
+            </div>
+
+            <button class="start-btn" onclick="startTimer()">Start 25m Sprint</button>
+        </div>
+
+        <div style="margin-top: 4rem; opacity: 0.4;">
+            <small style="font-style: italic;">"Silence is a source of great strength."</small>
+        </div>
+    </div>
+
+    <script>
+        function updateClock() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+            document.getElementById('zen-clock').innerText = timeString;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Timer Logic
+        let timerInterval;
+        let timeLeft = 25 * 60; // 25 minutes
+        const totalTime = 25 * 60;
+
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+
+            timeLeft = 25 * 60; // Reset
+            updateTimerDisplay();
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+
+                // Update Progress Bar
+                const percentage = ((totalTime - timeLeft) / totalTime) * 100;
+                document.getElementById('progress-bar').style.width = percentage + "%";
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    alert("Zen Session Complete. Take a breath.");
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('timer-display').innerText = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        }
+    </script>
+</body>
+
+</html>
