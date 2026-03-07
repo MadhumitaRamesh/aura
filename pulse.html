@@ -260,6 +260,17 @@
 </head>
 
 <body>
+    <script>
+        if (localStorage.getItem('aura_theme') === 'dark') {
+            document.body.classList.add('dark-mode');
+        }
+        window.addEventListener('DOMContentLoaded', () => {
+            const btn = document.getElementById('themeBtn');
+            if (btn && localStorage.getItem('aura_theme') === 'dark') {
+                btn.innerText = "☀️";
+            }
+        });
+    </script>
     <header>
         <div class="logo"><strong>AURA</strong></div>
         <nav>
@@ -269,6 +280,7 @@
                 <li><a href="pulse.html" class="active">Pulse</a></li>
                 <li><a href="core.html">Core</a></li>
                 <li><a href="zen.html">Zen</a></li>
+                <li><a href="#" onclick="logout()" style="color: #ef4444;">Logout</a></li>
             </ul>
         </nav>
     </header>
@@ -338,6 +350,11 @@
     </footer>
 
     <script>
+        // Auth Check
+        if (!localStorage.getItem('user')) {
+            window.location.href = 'login.html';
+        }
+
         // Static team data fallback if API fails (Indian Context)
         const fallbackTeam = [
             { name: "Arjun", status: "Available", location: "New Delhi", time: "IST" },
@@ -349,7 +366,7 @@
         window.addEventListener('load', async () => {
             const grid = document.getElementById('team-grid');
             try {
-                const res = await fetch('/api/pulse');
+                const res = await fetch('/api/pulse.php');
                 let team = [];
                 if (res.ok) team = await res.json();
                 else team = fallbackTeam;
@@ -371,8 +388,10 @@
                 const card = document.createElement('article');
                 card.className = 'card';
                 card.style.textAlign = 'center';
+                card.style.cursor = 'pointer';
+                card.onclick = () => openChat(member.name, member.status);
                 card.innerHTML = `
-                    <div class="avatar ${cls}" onclick="openChat('${member.name}')"></div>
+                    <div class="avatar ${cls}"></div>
                     <h4 style="margin: 1rem 0 0.5rem 0;">${member.name}</h4>
                     <p style="font-size: 0.8rem; color: var(--text-secondary);">${member.location} • ${member.time}</p>
                     <span style="font-size: 0.75rem; background: ${color}; color: ${textColor}; padding: 0.2rem 0.6rem; border-radius: 1rem;">${member.status}</span>
@@ -382,10 +401,21 @@
         }
 
         let currentChatUser = '';
-        function openChat(user) {
+        function openChat(user, status) {
             currentChatUser = user;
             document.getElementById('chat-title').innerText = `Chat with ${user}`;
             document.getElementById('chat-overlay').style.display = 'flex';
+
+            // Disable call for Focusing mode
+            const callBtn = document.querySelector('button[title="Start Call"]');
+            if (status === 'Focusing') {
+                callBtn.style.display = 'none';
+                document.getElementById('chat-status').innerText = 'Focusing • Messages will be silent';
+            } else {
+                callBtn.style.display = 'flex';
+                document.getElementById('chat-status').innerText = 'Available';
+            }
+
             loadMessages();
         }
 
@@ -401,28 +431,49 @@
             }
         }
 
-        function sendMessage() {
+        async function sendMessage() {
             const input = document.getElementById('msgInput');
             const text = input.value;
             if (!text) return;
 
-            const msgs = document.getElementById('chat-messages');
-            const div = document.createElement('div');
-            div.className = 'msg sent';
-            div.innerText = text;
-            msgs.appendChild(div);
-
             input.value = '';
-            msgs.scrollTop = msgs.scrollHeight;
 
-            // Mock Reply
-            setTimeout(() => {
-                const reply = document.createElement('div');
-                reply.className = 'msg received';
-                reply.innerText = "Hey! I'll get get back to you shortly.";
-                msgs.appendChild(reply);
-                msgs.scrollTop = msgs.scrollHeight;
-            }, 1000);
+            const currentUser = JSON.parse(localStorage.getItem('user')).name;
+            const payload = {
+                sender: currentUser,
+                receiver: currentChatUser,
+                message: text,
+                timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+
+            await fetch('/api/chats.php', {
+                method: 'POST',
+                body: JSON.stringify(payload)
+            });
+
+            loadMessages();
+        }
+
+        async function loadMessages() {
+            if (!currentChatUser) return;
+            const currentUser = JSON.parse(localStorage.getItem('user')).name;
+            try {
+                const res = await fetch(`/api/chats.php?user1=${encodeURIComponent(currentUser)}&user2=${encodeURIComponent(currentChatUser)}`);
+                const messages = await res.json();
+
+                const msgsContainer = document.getElementById('chat-messages');
+                msgsContainer.innerHTML = '';
+
+                messages.forEach(m => {
+                    const div = document.createElement('div');
+                    div.className = `msg ${m.sender === currentUser ? 'sent' : 'received'}`;
+                    div.innerText = m.message;
+                    msgsContainer.appendChild(div);
+                });
+                msgsContainer.scrollTop = msgsContainer.scrollHeight;
+            } catch (err) {
+                console.error("Failed to load messages", err);
+            }
         }
 
         // Fix for input ID in sendMessage
@@ -432,12 +483,16 @@
 
         function toggleTheme() {
             document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('aura_theme', isDark ? 'dark' : 'light');
             const btn = document.getElementById('themeBtn');
-            btn.innerText = document.body.classList.contains('dark-mode') ? "☀️" : "🌙";
+            btn.innerText = isDark ? "☀️" : "🌙";
         }
 
-        function loadMessages() {
-            document.getElementById('chat-messages').innerHTML = '<div class="msg received">Start of conversation</div>';
+        function logout() {
+            localStorage.removeItem('user');
+            localStorage.removeItem('role');
+            window.location.href = 'login.html';
         }
     </script>
 </body>

@@ -176,6 +176,14 @@
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 1rem;
+            text-align: center;
+        }
+
+        .pulse-member span {
+            display: block;
+            font-size: 0.75rem;
+            margin-top: 0.5rem;
+            color: var(--text-secondary);
         }
 
         .avatar {
@@ -286,6 +294,17 @@
 </head>
 
 <body>
+    <script>
+        if (localStorage.getItem('aura_theme') === 'dark') {
+            document.body.classList.add('dark-mode');
+        }
+        window.addEventListener('DOMContentLoaded', () => {
+            const btn = document.getElementById('themeBtn');
+            if (btn && localStorage.getItem('aura_theme') === 'dark') {
+                btn.innerText = "☀️";
+            }
+        });
+    </script>
     <header>
         <div class="logo"><strong>AURA</strong></div>
         <nav>
@@ -295,6 +314,7 @@
                 <li><a href="pulse.html">Pulse</a></li>
                 <li><a href="core.html">Core</a></li>
                 <li><a href="zen.html">Zen</a></li>
+                <li><a href="#" onclick="logout()" style="color: #ef4444;">Logout</a></li>
             </ul>
         </nav>
     </header>
@@ -316,23 +336,47 @@
                 <h1 id="main-clock">--:--</h1>
                 <p id="greeting-text">Loading...</p>
                 <hr style="margin: 2rem 0; border: 0; border-top: 1px solid var(--border-color);">
-                <div style="display: flex; gap: 2rem;">
-                    <div><span class="label">Tokyo</span><br>+14h</div>
-                    <div><span class="label">London</span><br>+5h</div>
-                    <div><span class="label">Berlin</span><br>+6h</div>
+                <div id="extra-clocks" style="display: flex; gap: 2rem; flex-wrap: wrap;">
+                    <!-- Dynamically populated -->
+                </div>
+                <div style="margin-top: 1.5rem;">
+                    <button onclick="showTzInput()"
+                        style="background: none; border: 1px dashed var(--accent-purple); color: var(--accent-purple); padding: 0.5rem 1rem; border-radius: 0.5rem; cursor: pointer; font-size: 0.8rem;">+
+                        Add Timezone</button>
+                    <div id="tz-input-area" style="display: none; margin-top: 1rem; gap: 0.5rem;">
+                        <input type="text" id="new-tz-name" placeholder="City Name"
+                            style="width: 120px; padding: 0.4rem;">
+                        <select id="new-tz-zone" style="width: 180px; padding: 0.4rem;"></select>
+                        <button onclick="addExtraTz()"
+                            style="background: var(--accent-purple); color: white; border: none; padding: 0.4rem 1rem; border-radius: 0.4rem; cursor: pointer;">Add</button>
+                    </div>
                 </div>
             </section>
 
             <!-- Mini Pulse Section -->
             <section id="pulse-summary" class="card">
                 <span class="label">Team Pulse</span>
-                <div class="pulse-grid" style="margin-top: 1rem;">
-                    <div class="avatar focusing" onclick="alert('Sarah is currently Deep Focusing on UI Design.')"
-                        title="Sarah"></div>
-                    <div class="avatar available" onclick="alert('Mark is available for a quick chat!')" title="Mark">
+                <div class="pulse-grid" style="margin-top: 1.5rem;">
+                    <div class="pulse-member">
+                        <div class="avatar focusing" onclick="alert('Sarah is currently Deep Focusing on UI Design.')"
+                            title="Sarah"></div>
+                        <span>Sarah</span>
                     </div>
-                    <div class="avatar focusing" onclick="alert('Elena is coding the backend.')" title="Elena"></div>
-                    <div class="avatar available" onclick="alert('Julie is free.')" title="Julie"></div>
+                    <div class="pulse-member">
+                        <div class="avatar available" onclick="alert('Mark is available for a quick chat!')"
+                            title="Mark">
+                        </div>
+                        <span>Mark</span>
+                    </div>
+                    <div class="pulse-member">
+                        <div class="avatar focusing" onclick="alert('Elena is coding the backend.')" title="Elena">
+                        </div>
+                        <span>Elena</span>
+                    </div>
+                    <div class="pulse-member">
+                        <div class="avatar available" onclick="alert('Julie is free.')" title="Julie"></div>
+                        <span>Julie</span>
+                    </div>
                 </div>
                 <p style="margin-top: 1rem; color: var(--text-secondary);">Click avatar for status.</p>
             </section>
@@ -374,53 +418,50 @@
     <!-- JavaScript for Interactivity -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <script>
-        // Check for Mission Progress
-        window.addEventListener('load', () => {
-            // Auth Check
-            if (!localStorage.getItem('user')) {
+        async function getDB(key) {
+            try {
+                const res = await fetch('/api/core.php?key=' + key);
+                const data = await res.json();
+                return data.value !== "null" && data.value !== null ? data.value : null;
+            } catch { return null; }
+        }
+
+        async function setDB(key, value) {
+            try {
+                await fetch('/api/core.php', {
+                    method: 'POST',
+                    body: JSON.stringify({ key, value: String(value) })
+                });
+            } catch (e) { console.error(e); }
+        }
+
+        window.addEventListener('load', async () => {
+            const userData = JSON.parse(localStorage.getItem('user') || '{}');
+            if (!userData.email) {
                 window.location.href = 'login.html';
                 return;
             }
 
-            const progress = parseInt(localStorage.getItem('aura_progress') || 50);
+            const progress = parseInt(await getDB('aura_progress') || 50);
             document.getElementById('mission-progress-bar').style.width = progress + '%';
 
             if (progress >= 100) {
                 document.getElementById('mission-progress-text').innerText = "🎉 Mission Accomplished! Great work team! 🎉";
                 document.getElementById('mission-progress-text').style.color = "var(--accent-purple)";
                 document.getElementById('mission-progress-text').style.fontWeight = "bold";
-
-                // Launch Confetti
-                const duration = 3000;
-                const end = Date.now() + duration;
-
-                (function frame() {
-                    confetti({
-                        particleCount: 5,
-                        angle: 60,
-                        spread: 55,
-                        origin: { x: 0 },
-                        colors: ['#a855f7', '#22c55e']
-                    });
-                    confetti({
-                        particleCount: 5,
-                        angle: 120,
-                        spread: 55,
-                        origin: { x: 1 },
-                        colors: ['#a855f7', '#22c55e']
-                    });
-
-                    if (Date.now() < end) {
-                        requestAnimationFrame(frame);
-                    }
-                }());
             } else {
                 document.getElementById('mission-progress-text').innerText = `${progress}% Complete • Due Friday`;
             }
 
             // Load Mission Title
-            const savedMission = localStorage.getItem('aura_mission_title');
+            const savedMission = await getDB('aura_mission_title');
             if (savedMission) document.getElementById('mission-title').innerText = savedMission;
+
+            // Update Dynamic Components
+            updateGreeting();
+            updatePulseSummary();
+            setInterval(updateClock, 1000);
+            setInterval(updatePulseSummary, 30000);
 
             // Executive Logic
             const role = localStorage.getItem('role');
@@ -428,17 +469,19 @@
                 const title = document.getElementById('mission-title');
                 title.style.borderBottom = "1px dashed var(--accent-purple)";
                 title.title = "Click to Edit (Executive Mode)";
-                title.onclick = () => {
+                title.onclick = async () => {
                     const newTitle = prompt("Edit Current Mission:", title.innerText);
                     if (newTitle) {
                         title.innerText = newTitle;
-                        localStorage.setItem('aura_mission_title', newTitle);
+                        await setDB('aura_mission_title', newTitle);
                     }
                 };
             }
         });
 
         async function updateGreeting() {
+            const userData = JSON.parse(localStorage.getItem('user') || '{}');
+            const email = userData.email || "";
             const hour = new Date().getHours();
             let greeting = 'Good Evening';
             if (hour < 12) greeting = 'Good Morning';
@@ -446,7 +489,7 @@
 
             try {
                 // Fetch user name from backend
-                const res = await fetch('/api/profile');
+                const res = await fetch(`/api/profile.php?email=${email}`);
                 if (res.ok) {
                     const data = await res.json();
                     document.getElementById('greeting-text').innerText = `${greeting}, ${data.name ? data.name.split(' ')[0] : 'User'}!`;
@@ -454,10 +497,32 @@
                     document.getElementById('greeting-text').innerText = `${greeting}!`;
                 }
             } catch (e) {
-                // Fallback
-                const user = JSON.parse(localStorage.getItem('user') || '{}');
-                document.getElementById('greeting-text').innerText = `${greeting}, ${user.name ? user.name.split(' ')[0] : 'Web'}!`;
+                document.getElementById('greeting-text').innerText = `${greeting}, ${userData.name ? userData.name.split(' ')[0] : 'User'}!`;
             }
+        }
+
+        async function updatePulseSummary() {
+            try {
+                const res = await fetch('/api/pulse.php');
+                if (res.ok) {
+                    const team = await res.json();
+                    const container = document.querySelector('.pulse-grid');
+                    container.innerHTML = '';
+
+                    // Show up to 4 members on home
+                    team.slice(0, 4).forEach(member => {
+                        const cls = member.status.toLowerCase();
+                        const div = document.createElement('div');
+                        div.className = 'pulse-member';
+                        div.innerHTML = `
+                            <div class="avatar ${cls}" title="${member.name}" 
+                                 style="${member.image ? `background-image: url('${member.image}'); background-size: cover;` : ''}"></div>
+                            <span>${member.name}</span>
+                        `;
+                        container.appendChild(div);
+                    });
+                }
+            } catch (e) { console.error("Pulse update failed", e); }
         }
 
         function updateClock() {
@@ -470,20 +535,74 @@
             const dateOptions = { timeZone: 'Asia/Kolkata', weekday: 'long', month: 'short', day: 'numeric' };
             const dateString = now.toLocaleDateString('en-US', dateOptions);
 
+            // Update Extra Clocks
+            const extraClocks = JSON.parse(localStorage.getItem('aura_clocks') || '[{"name":"Tokyo","tz":"Asia/Tokyo"},{"name":"London","tz":"Europe/London"},{"name":"Berlin","tz":"Europe/Berlin"}]');
+            const container = document.getElementById('extra-clocks');
+            container.innerHTML = '';
+
+            extraClocks.forEach((c, index) => {
+                const tzOptions = { timeZone: c.tz, hour: '2-digit', minute: '2-digit', hour12: false };
+                const tzTimeString = now.toLocaleTimeString('en-US', tzOptions);
+                const div = document.createElement('div');
+                div.innerHTML = `<span class="label">${c.name}</span><br>${tzTimeString}<span onclick="removeExtraTz(${index})" style="cursor:pointer; margin-left:5px; font-size:10px; opacity:0.5;">✕</span>`;
+                container.appendChild(div);
+            });
+
             // Call greeting update occasionally or just here
             if (!document.getElementById('greeting-text').innerText.includes('Good')) {
                 updateGreeting();
             }
         }
 
+        function showTzInput() {
+            const area = document.getElementById('tz-input-area');
+            area.style.display = area.style.display === 'none' ? 'flex' : 'none';
+            if (area.style.display === 'flex') {
+                const select = document.getElementById('new-tz-zone');
+                if (select.options.length === 0) {
+                    const zones = Intl.supportedValuesOf('timeZone');
+                    zones.forEach(z => {
+                        const opt = document.createElement('option');
+                        opt.value = z;
+                        opt.text = z;
+                        select.add(opt);
+                    });
+                    select.value = "America/New_York";
+                }
+            }
+        }
+
+        function addExtraTz() {
+            const name = document.getElementById('new-tz-name').value;
+            const tz = document.getElementById('new-tz-zone').value;
+            if (!name) return alert('Enter a city name');
+            const clocks = JSON.parse(localStorage.getItem('aura_clocks') || '[{"name":"Tokyo","tz":"Asia/Tokyo"},{"name":"London","tz":"Europe/London"},{"name":"Berlin","tz":"Europe/Berlin"}]');
+            clocks.push({ name, tz });
+            localStorage.setItem('aura_clocks', JSON.stringify(clocks));
+            document.getElementById('tz-input-area').style.display = 'none';
+            document.getElementById('new-tz-name').value = '';
+            updateClock();
+        }
+
+        function removeExtraTz(index) {
+            const clocks = JSON.parse(localStorage.getItem('aura_clocks') || '[]');
+            clocks.splice(index, 1);
+            localStorage.setItem('aura_clocks', JSON.stringify(clocks));
+            updateClock();
+        }
+
         function toggleTheme() {
             document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('aura_theme', isDark ? 'dark' : 'light');
             const btn = document.getElementById('themeBtn');
-            if (document.body.classList.contains('dark-mode')) {
-                btn.innerText = "☀️";
-            } else {
-                btn.innerText = "🌙";
-            }
+            if (btn) btn.innerText = isDark ? "☀️" : "🌙";
+        }
+
+        function logout() {
+            localStorage.removeItem('user');
+            localStorage.removeItem('role');
+            window.location.href = 'login.html';
         }
 
         // Initialize

@@ -1,55 +1,44 @@
-# Aura | Digital Sanctuary & Productivity Dashboard
+# Aura: Human-Centric Productivity Dashboard
 
-Aura is a minimalist, professional dashboard designed for focused productivity and better habit building. It serves as a central hub for teams to sync their energy, monitor project milestones, and maintain a high-performance flow state in a "quiet" digital environment.
+A modern, professional dashboard designed for quiet productivity and team synchronization. This project allows teams to signal their "Vibe" (Availability), manage shared missions, and communicate without the pressure of instant responses.
 
-## What's Inside
+## 🚀 Getting Started
 
-- **Bento Dashboard**: A clean, centralized layout that organizes your time, team, and current missions.
-- **Team Pulse**: Real-time status tracking to see who's available or deep-focusing, without the noise of traditional chat.
-- **Mission Center**: Dynamic goal tracking with progress visualization and role-based milestone management.
-- **Focus Analytics**: Personal insights to track focus hours and Zen streaks.
-- **Zen Mode**: A built-in dark mode and minimalist interface to reduce cognitive load.
+This project uses a **Decoupled Architecture**: 
+- **Frontend**: HTML5, Vanilla CSS, and JavaScript.
+- **Backend API**: PHP with SQLite (No MySQL installation required).
 
-## Technical Foundation
+### Prerequisites
+- **PHP 7.4 or higher** (macOS comes with PHP pre-installed).
 
-The project is built for speed and simplicity, avoiding heavy frameworks in favor of robust core technologies:
-- **Server**: Custom Java-based HTTP engine.
-- **Database**: MySQL for secure data persistence.
-- **Frontend**: Semantic HTML5, modern CSS variables, and native JavaScript.
-- **Integration**: Real-time interaction via a custom API layer.
+### How to Run Locally
 
----
+1. **Open Terminal**: Press `Command + Space` and type `Terminal`.
+2. **Navigate to Project**:
+   ```bash
+   cd ~/Desktop/aura-prototype
+   ```
+3. **Start PHP Server**:
+   ```bash
+   php -S localhost:8000
+   ```
+4. **Access the Website**:
+   Open your browser and go to:
+   👉 **[http://localhost:8000/login.html](http://localhost:8000/login.html)** (or `register.html` for new users)
 
-## Getting Started
+## 🛠 Features
 
-Follow these steps to set up and run Aura on your local machine:
+- **Team Pulse**: Real-time status updates and private messaging.
+- **Executive Mode**: Dynamic editing of mission titles and milestones.
+- **Zen Mode**: A focused timer with notification silencing.
+- **Persistent Database**: All users, chats, and core data are stored in a local `aura.db` SQLite file.
 
-### 1. Prerequisites
-- **Java JDK** (Development Kit) installed.
-- **MySQL Server** running on localhost (port 3306).
-- Create a database named `aura` (the backend will attempt this automatically if permissions allow).
-
-### 2. Prepare the Environment
-Ensure your terminal is in the project root directory. You should see `Backend.java` and `mysql-connector.jar` in your folder.
-
-### 3. Compile the Server
-Open your terminal and run:
-```bash
-javac Backend.java
-```
-
-### 4. Launch Aura
-Run the following command to start the server:
-```bash
-java -cp .:mysql-connector.jar Backend
-```
-
-### 5. Access the Dashboard
-Once you see "Java Backend running on http://localhost:8000", open your browser and go to:
-
-**[http://localhost:8000](http://localhost:8000)**
-
-*(Note: Use `admin@aura.com` / `admin` to log in if you haven't registered your own account yet.)*
+## 📁 Technical Checklist
+- [x] **HTML/CSS**: Fully responsive modern UI.
+- [x] **JavaScript**: DOM manipulation and `fetch` API integration.
+- [x] **PHP Backend**: Server-side validation and API endpoints.
+- [x] **Database**: SQLite with PDO (CRUD operations implemented).
+- [x] **Auth**: Secure session-based login and registration.
 
 ---
-Designed for teams who value clarity over clutter.
+Designed for Aura V2 Alpha.

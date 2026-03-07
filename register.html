@@ -108,6 +108,11 @@
 </head>
 
 <body>
+    <script>
+        if (localStorage.getItem('aura_theme') === 'dark') {
+            document.body.classList.add('dark-mode');
+        }
+    </script>
     <div class="card">
         <h1>Create Account</h1>
         <p>Join your team on Aura.</p>
@@ -141,7 +146,7 @@
             const password = document.getElementById('password').value;
 
             try {
-                const response = await fetch('/api/register', {
+                const response = await fetch('/api/register.php', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ name, email, password })

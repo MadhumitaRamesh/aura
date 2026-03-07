@@ -184,6 +184,17 @@
 </head>
 
 <body>
+    <script>
+        if (localStorage.getItem('aura_theme') === 'dark') {
+            document.body.classList.add('dark-mode');
+        }
+        window.addEventListener('DOMContentLoaded', () => {
+            const btn = document.getElementById('themeBtn');
+            if (btn && localStorage.getItem('aura_theme') === 'dark') {
+                btn.innerText = "☀️";
+            }
+        });
+    </script>
     <header>
         <div class="logo"><strong>AURA</strong></div>
         <nav>
@@ -193,6 +204,7 @@
                 <li><a href="pulse.html">Pulse</a></li>
                 <li><a href="core.html">Core</a></li>
                 <li><a href="zen.html">Zen</a></li>
+                <li><a href="#" onclick="logout()" style="color: #ef4444;">Logout</a></li>
             </ul>
         </nav>
     </header>
@@ -231,12 +243,14 @@
                         <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
                             <label
                                 style="border: 2px solid var(--accent-purple); padding: 1rem; border-radius: 1rem; cursor: pointer;">
-                                <input type="radio" name="vibe" value="Focusing" style="width: auto;">
+                                <input type="radio" name="vibe" value="Focusing" style="width: auto;"
+                                    onchange="renderNotifications()">
                                 <strong>Focusing</strong><br><small>Glow purple.</small>
                             </label>
                             <label
                                 style="border: 2px solid var(--accent-green); padding: 1rem; border-radius: 1rem; cursor: pointer;">
-                                <input type="radio" name="vibe" value="Available" style="width: auto;">
+                                <input type="radio" name="vibe" value="Available" style="width: auto;"
+                                    onchange="renderNotifications()">
                                 <strong>Available</strong><br><small>Open for chat.</small>
                             </label>
                         </div>
@@ -247,17 +261,27 @@
                 </form>
             </article>
 
-            <aside class="card">
-                <h3>Why Vibe Matters</h3>
-                <p>Aura works best when everyone signals their focus. Setting a "Focusing" vibe reduces the
-                    psychological pressure on teammates to respond instantly.</p>
-                <hr style="margin: 1.5rem 0; border: 0; border-top: 1px solid var(--border-color);">
-                <h4>Quick Tips</h4>
-                <ul>
-                    <li>Use "Focusing" for deep work.</li>
-                    <li>Update your timezone if you move.</li>
-                    <li>Try "Zen Mode" for zero distractions.</li>
-                </ul>
+            <aside>
+                <section class="card">
+                    <h3>Recent Notifications</h3>
+                    <div id="notifications-list" style="margin-top: 1rem;">
+                        <!-- Dynamically populated -->
+                        <p id="no-notifications" style="color: var(--text-secondary); font-size: 0.9rem;">No new
+                            messages.</p>
+                    </div>
+                </section>
+
+                <section class="card" style="margin-top: 1.5rem;">
+                    <h3>Why Vibe Matters</h3>
+                    <p>Aura works best when everyone signals their focus. Setting a "Focusing" vibe reduces the
+                        psychological pressure on teammates to respond instantly.</p>
+                    <hr style="margin: 1.5rem 0; border: 0; border-top: 1px solid var(--border-color);">
+                    <h4>Quick Tips</h4>
+                    <ul>
+                        <li>Use "Focusing" for deep work.</li>
+                        <li>Update your timezone if you move.</li>
+                        <li>Try "Zen Mode" for zero distractions.</li>
+                    </ul>
             </aside>
         </div>
     </main>
@@ -269,8 +293,26 @@
     </footer>
 
     <script>
+        // Auth Check
+        if (!localStorage.getItem('user')) {
+            window.location.href = 'login.html';
+        }
+
         // Load Profile
         window.addEventListener('load', async () => {
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            const email = user.email || "";
+
+            // Restore Vibe
+            const savedVibe = localStorage.getItem('aura_vibe') || 'Available';
+            const vibeRadios = document.getElementsByName('vibe');
+            vibeRadios.forEach(r => {
+                if (r.value === savedVibe) r.checked = true;
+            });
+
+            // Load Notifications
+            renderNotifications();
+
             // Populate Timezones
             const select = document.getElementById('profileTimezone');
             try {
@@ -285,11 +327,16 @@
             } catch (e) { console.error("Timezone API not supported", e); }
 
             try {
-                const res = await fetch('/api/profile');
+                const res = await fetch(`/api/profile.php?email=${email}`);
                 if (res.ok) {
                     const data = await res.json();
                     document.getElementById('profileName').value = data.name || '';
                     if (data.timezone) select.value = data.timezone;
+                    if (data.vibe) {
+                        const radios = document.getElementsByName('vibe');
+                        radios.forEach(r => { if (r.value === data.vibe) r.checked = true; });
+                        localStorage.setItem('aura_vibe', data.vibe);
+                    }
                     if (data.image && document.getElementById('imagePreview')) {
                         document.getElementById('profileImage').value = data.image; // Assuming value exists
                         const preview = document.getElementById('imagePreview');
@@ -302,16 +349,91 @@
 
         async function handleProfileUpdate(e) {
             e.preventDefault();
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            const email = user.email || "";
+
             const name = document.getElementById('profileName').value;
-            // Collect other fields if needed, but keeping it simple for now
-            await fetch('/api/profile', { method: 'POST', body: JSON.stringify({ name }) });
-            alert('Profile Updated!');
+            const vibe = document.querySelector('input[name="vibe"]:checked').value;
+            const timezone = document.getElementById('profileTimezone').value;
+            const image = document.getElementById('profileImage').value;
+
+            localStorage.setItem('aura_vibe', vibe);
+
+            await fetch(`/api/profile.php?email=${email}`, {
+                method: 'POST',
+                body: JSON.stringify({ name, vibe, timezone, image })
+            });
+            alert('Profile & Vibe Updated!');
+            renderNotifications();
+        }
+
+        function renderNotifications() {
+            const vibe = localStorage.getItem('aura_vibe') || 'Available';
+            const list = document.getElementById('notifications-list');
+            const noNotif = document.getElementById('no-notifications');
+
+            if (vibe === 'Focusing') {
+                list.innerHTML = '<p style="color: var(--text-secondary); font-size: 0.9rem;">Zen Mode: Notifications are silent.</p>';
+                return;
+            }
+
+            const notifications = JSON.parse(localStorage.getItem('aura_notifications') || '[]');
+            if (notifications.length === 0) {
+                list.innerHTML = '<p id="no-notifications" style="color: var(--text-secondary); font-size: 0.9rem;">No new messages.</p>';
+                return;
+            }
+
+            list.innerHTML = '';
+            notifications.forEach((n, idx) => {
+                const item = document.createElement('div');
+                item.style.padding = '0.8rem';
+                item.style.borderBottom = '1px solid var(--border-color)';
+                item.style.marginBottom = '0.5rem';
+                item.innerHTML = `
+                    <p style="font-size: 0.85rem;"><strong>${n.from}</strong> <small style="float:right;">${n.time}</small></p>
+                    <p style="font-size: 0.8rem; margin: 0.3rem 0;">${n.text}</p>
+                    <div style="display: flex; gap: 0.4rem; margin-top: 0.5rem;">
+                        <input type="text" id="reply-${idx}" placeholder="Quick reply..." style="flex:1; font-size: 0.75rem; padding: 0.3rem;">
+                        <button onclick="quickReply(${idx})" style="background:var(--accent-purple); color:white; border:none; padding: 0.2rem 0.6rem; border-radius:0.3rem; font-size: 0.75rem; cursor:pointer;">Send</button>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function quickReply(idx) {
+            const input = document.getElementById(`reply-${idx}`);
+            const text = input.value;
+            if (!text) return;
+
+            const notifications = JSON.parse(localStorage.getItem('aura_notifications') || '[]');
+            const n = notifications[idx];
+
+            // Save to chat history
+            const history = JSON.parse(localStorage.getItem('aura_chat_history') || '{}');
+            if (!history[n.from]) history[n.from] = [];
+            history[n.from].push({ type: 'sent', text: text, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+            localStorage.setItem('aura_chat_history', JSON.stringify(history));
+
+            // Remove notification
+            notifications.splice(idx, 1);
+            localStorage.setItem('aura_notifications', JSON.stringify(notifications));
+
+            renderNotifications();
         }
 
         function toggleTheme() {
             document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('aura_theme', isDark ? 'dark' : 'light');
             const btn = document.getElementById('themeBtn');
-            btn.innerText = document.body.classList.contains('dark-mode') ? "☀️" : "🌙";
+            btn.innerText = isDark ? "☀️" : "🌙";
+        }
+
+        function logout() {
+            localStorage.removeItem('user');
+            localStorage.removeItem('role');
+            window.location.href = 'login.html';
         }
     </script>
 </body>
